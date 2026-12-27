@@ -21,6 +21,13 @@ import com.firebase.ui.auth.FirebaseAuthUIActivityResultContract;
 import org.json.JSONObject;
 import java.util.Arrays;
 
+// Imports van de Core Logica (uk.org.openseizuredetector.openseizuredetector)
+import uk.org.openseizuredetector.openseizuredetector.utils.OsdUtil;
+import uk.org.openseizuredetector.openseizuredetector.client.SdServiceConnection;
+import uk.org.openseizuredetector.openseizuredetector.comms.WebApiConnection;
+import uk.org.openseizuredetector.openseizuredetector.data.logging.LogManager;
+import uk.org.openseizuredetector.openseizuredetector.data.SdData;
+
 /**
  * AuthenticateActivity - Handles User Authentication for Web API
  * Updated to use the generic SdServiceConnection architecture.
@@ -132,8 +139,7 @@ public class AuthenticateActivity extends AppCompatActivity {
         setupButton("privacyPolicyBtn", onPrivacyPolicy);
 
         if (!LogManager.USE_FIREBASE_BACKEND) {
-            // FIX: Pass the class to the constructor to match the generic architecture
-            mConnection = new SdServiceConnection(this);
+            mConnection = new SdServiceConnection(getApplicationContext());
             mUnameEt = (EditText) safeFind("username");
             mPasswdEt = (EditText) safeFind("password");
         }
@@ -165,28 +171,21 @@ public class AuthenticateActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         if (!LogManager.USE_FIREBASE_BACKEND && mConnection != null) {
-            if (!mConnection.mBound) mConnection.doBindService(); // Use internal bind method
+            mConnection.doBindService();
             waitForConnection();
         } else if (LogManager.USE_FIREBASE_BACKEND) {
             updateUi();
         }
     }
 
-    /**
-     * Waits for service binding and initialises connections to the Web API.
-     */
     private void waitForConnection() {
-        if (mConnection != null && mConnection.mBound && mConnection.mSdService != null) {
-            // Access the LogManager via the bound service
-            if (mConnection.mSdService instanceof AndroidSdService) {
-                mLm = ((AndroidSdService) mConnection.mSdService).mLm;
-                if (mLm != null) {
-                    mWac = mLm.mWac;
-                    updateUi();
-                }
+        if (mConnection != null && mConnection.mBound && mConnection.mSdServer != null) {
+            mLm = mConnection.mSdServer.mLm;
+            if (mLm != null) {
+                mWac = mLm.mWac;
+                updateUi();
             }
         } else {
-            // Retry on UI thread
             new Handler(Looper.getMainLooper()).postDelayed(this::waitForConnection, 100);
         }
     }

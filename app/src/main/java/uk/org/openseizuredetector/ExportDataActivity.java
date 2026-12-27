@@ -8,23 +8,28 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
-import android.widget.DatePicker;
 import android.widget.EditText;
 import android.widget.ProgressBar;
-import android.widget.TimePicker;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.Calendar;
 import java.util.Date;
-import uk.org.openseizuredetector.AndroidSdService;
+
+// Imports van de Core Logica
+import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
+import uk.org.openseizuredetector.openseizuredetector.SdServiceConnection;
+import uk.org.openseizuredetector.openseizuredetector.LogManager;
+import uk.org.openseizuredetector.openseizuredetector.SdServer;
 
 /**
  * ExportDataActivity - Handles CSV data export from the OSD database.
  * Refactored for en_GB standards and ServiceConnection stability.
+ * Source Merge: 48cc2332 & 6a44565d.
  */
 public class ExportDataActivity extends AppCompatActivity implements View.OnClickListener {
 
@@ -46,23 +51,29 @@ public class ExportDataActivity extends AppCompatActivity implements View.OnClic
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        
+        mUtil = new OsdUtil(getApplicationContext(), new Handler(Looper.getMainLooper()));
+        
         // en_GB Fix: Dynamic layout lookup
-        setContentView(getResId("activity_dbquery", "layout"));
+        int layoutId = mUtil.getResId("activity_dbquery", "layout");
+        if (layoutId != 0) {
+            setContentView(layoutId);
+        }
 
-        mUtil = new OsdUtil(this, new Handler());
+        mDateBtn = findViewById(mUtil.getResId("dateBtn", "id"));
+        mTimeBtn = findViewById(mUtil.getResId("timeBtn", "id"));
+        mExportBtn = findViewById(mUtil.getResId("exportBtn", "id"));
+        mDateTxt = (EditText) findViewById(mUtil.getResId("endDateText", "id"));
+        mTimeTxt = (EditText) findViewById(mUtil.getResId("endTimeText", "id"));
+        mDurationTxt = (EditText) findViewById(mUtil.getResId("durationText", "id"));
+        mProgressBar = findViewById(mUtil.getResId("exportPb", "id"));
 
-        mDateBtn = findViewById(getResId("dateBtn", "id"));
-        mTimeBtn = findViewById(getResId("timeBtn", "id"));
-        mExportBtn = findViewById(getResId("exportBtn", "id"));
-        mDateTxt = findViewById(getResId("endDateText", "id"));
-        mTimeTxt = findViewById(getResId("endTimeText", "id"));
-        mDurationTxt = findViewById(getResId("durationText", "id"));
-        mProgressBar = findViewById(getResId("exportPb", "id"));
-
-        mDateBtn.setOnClickListener(this);
-        mTimeBtn.setOnClickListener(this);
-        mExportBtn.setOnClickListener(this);
-        mExportBtn.setEnabled(false);
+        if (mDateBtn != null) mDateBtn.setOnClickListener(this);
+        if (mTimeBtn != null) mTimeBtn.setOnClickListener(this);
+        if (mExportBtn != null) {
+            mExportBtn.setOnClickListener(this);
+            mExportBtn.setEnabled(false);
+        }
 
         // Initialize with current time
         final Calendar c = Calendar.getInstance();
@@ -72,10 +83,10 @@ public class ExportDataActivity extends AppCompatActivity implements View.OnClic
         mHour = c.get(Calendar.HOUR_OF_DAY);
         mMinute = c.get(Calendar.MINUTE);
 
-        mDateTxt.setText(String.format("%02d-%02d-%04d", mDay, mMonth + 1, mYear));
-        mTimeTxt.setText(String.format("%02d:%02d:00", mHour, mMinute));
+        if (mDateTxt != null) mDateTxt.setText(String.format("%02d-%02d-%04d", mDay, mMonth + 1, mYear));
+        if (mTimeTxt != null) mTimeTxt.setText(String.format("%02d:%02d:00", mHour, mMinute));
         mDuration = 2.0;
-        mDurationTxt.setText(String.format("%03.1f", mDuration));
+        if (mDurationTxt != null) mDurationTxt.setText(String.format("%03.1f", mDuration));
 
         mConnection = new SdServiceConnection(getApplicationContext());
     }
@@ -83,50 +94,44 @@ public class ExportDataActivity extends AppCompatActivity implements View.OnClic
     @Override
     public void onStart() {
         super.onStart();
-        // Bind to the OSD Service
-        Intent intent = new Intent(this, AndroidSdService.class);
-        bindService(intent, mConnection, Context.BIND_AUTO_CREATE);
+        mConnection.doBindService();
         waitForConnection();
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        if (mConnection != null && mConnection.mBound) {
-            unbindService(mConnection);
-            mConnection.mBound = false;
-        }
+        mUtil.unbindFromServer(this, mConnection);
     }
 
     private void waitForConnection() {
-        if (mConnection.mBound && mConnection.mSdService != null) {
+        if (mConnection != null && mConnection.mBound && mConnection.mSdServer != null) {
             Log.v(TAG, "waitForConnection - Bound!");
-            // Cast the generic mSdService to the specific SdService class
-            // that actually contains the LogManager (mLm)
-            if (mConnection.mSdService instanceof AndroidSdService) {
-                mLm = ((AndroidSdService) mConnection.mSdService).mLm;
+            mLm = mConnection.mSdServer.mLm;
+            if (mLm != null && mExportBtn != null) {
                 mExportBtn.setEnabled(true);
             }
         } else {
-            new Handler().postDelayed(this::waitForConnection, 500);
+            new Handler(Looper.getMainLooper()).postDelayed(this::waitForConnection, 500);
         }
     }
 
     @Override
     public void onClick(View view) {
-        if (view.getId() == getResId("dateBtn", "id")) {
+        int id = view.getId();
+        if (id == mUtil.getResId("dateBtn", "id")) {
             new DatePickerDialog(this, (v, y, m, d) -> {
                 mYear = y; mMonth = m; mDay = d;
                 mDateTxt.setText(String.format("%02d-%02d-%04d", mDay, mMonth + 1, mYear));
             }, mYear, mMonth, mDay).show();
         }
-        else if (view.getId() == getResId("timeBtn", "id")) {
+        else if (id == mUtil.getResId("timeBtn", "id")) {
             new TimePickerDialog(this, (v, h, min) -> {
                 mHour = h; mMinute = min;
                 mTimeTxt.setText(String.format("%02d:%02d:00", mHour, mMinute));
             }, mHour, mMinute, true).show();
         }
-        else if (view.getId() == getResId("exportBtn", "id")) {
+        else if (id == mUtil.getResId("exportBtn", "id")) {
             prepareExport();
         }
     }
@@ -145,15 +150,17 @@ public class ExportDataActivity extends AppCompatActivity implements View.OnClic
     }
 
     private void showProgressBar() {
-        mProgressBar.setVisibility(View.VISIBLE);
-        mExportBtn.setVisibility(View.INVISIBLE);
+        if (mProgressBar != null) mProgressBar.setVisibility(View.VISIBLE);
+        if (mExportBtn != null) mExportBtn.setVisibility(View.INVISIBLE);
     }
 
     private void hideProgressBar() {
         runOnUiThread(() -> {
-            mProgressBar.setVisibility(View.INVISIBLE);
-            mExportBtn.setVisibility(View.VISIBLE);
-            mExportBtn.setEnabled(true);
+            if (mProgressBar != null) mProgressBar.setVisibility(View.INVISIBLE);
+            if (mExportBtn != null) {
+                mExportBtn.setVisibility(View.VISIBLE);
+                mExportBtn.setEnabled(true);
+            }
         });
     }
 
@@ -162,8 +169,7 @@ public class ExportDataActivity extends AppCompatActivity implements View.OnClic
         if (requestCode == FILE_REQUEST_CODE && resultCode == Activity.RESULT_OK && resultData != null) {
             Uri uri = resultData.getData();
             if (uri != null && mLm != null) {
-                // Perform the actual export via LogManager
-                mLm.exportToCsvFile(mEndDate, mDuration, uri, (Boolean success) -> {
+                mLm.exportToCsvFile(mEndDate, mDuration, uri, (boolean success) -> {
                     hideProgressBar();
                 });
             }
@@ -171,9 +177,5 @@ public class ExportDataActivity extends AppCompatActivity implements View.OnClic
             hideProgressBar();
         }
         super.onActivityResult(requestCode, resultCode, resultData);
-    }
-
-    private int getResId(String name, String type) {
-        return getResources().getIdentifier(name, type, getPackageName());
     }
 }

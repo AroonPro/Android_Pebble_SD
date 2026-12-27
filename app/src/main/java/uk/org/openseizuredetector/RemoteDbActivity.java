@@ -24,6 +24,11 @@ import android.widget.TextView;
 
 import java.util.HashMap;
 
+// Imports van de Core Logica
+import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
+import uk.org.openseizuredetector.openseizuredetector.SdServiceConnection;
+import uk.org.openseizuredetector.openseizuredetector.LogManager;
+
 public class RemoteDbActivity extends AppCompatActivity {
     private String TAG = "RemoteDbActivity";
     private Context mContext;
@@ -32,7 +37,7 @@ public class RemoteDbActivity extends AppCompatActivity {
     private WebView mWebView;
     private SdServiceConnection mConnection;
     private OsdUtil mUtil;
-    final Handler serverStatusHandler = new Handler();
+    final Handler serverStatusHandler = new Handler(Looper.getMainLooper());
     private String TOKEN_ID = "webApiAuthToken";
     private String mRemtoteUrl = "https://osdapi.ddns.net/";
 
@@ -56,7 +61,7 @@ public class RemoteDbActivity extends AppCompatActivity {
         }
 
         if (mConnection != null && !mConnection.mBound) {
-            mUtil.bindToServer(this, mConnection);
+            mConnection.doBindService();
         }
 
         Bundle extras = getIntent().getExtras();
@@ -98,35 +103,16 @@ public class RemoteDbActivity extends AppCompatActivity {
 
     /**
      * initialiseServiceConnection - SDK 17 Pull Logic
-     * We do not look for mLm in the Service directly.
-     * Instead, we use the 'Kirk' pull strategy to find the engine.
-     */
-    /**
-     * initialiseServiceConnection - SDK 17 Pull Logic
-     * We do not look for mLm in the Service directly.
-     * Instead, we use the 'Kirk' pull strategy to find the engine.
      */
     private void initialiseServiceConnection() {
         Log.v(TAG, "initialiseServiceConnection() - SDK 17 Path");
 
-        /* en_GB Java Explanation:
-         * The compiler 'red out' because mConnection does not have a member named 'mSdServer'.
-         * In the 2012 architecture, we bind to the 'Service' first.
-         * We then access the 'Server' engine through that service.
-         */
-        if (mConnection != null && mConnection.mSdService != null) {
+        if (mConnection != null && mConnection.mBound && mConnection.mSdServer != null) {
+            this.mLm = mConnection.mSdServer.mLm;
 
-            // We look inside the Service to find the parked LogManager (mLm)
-            // This is the 'Kirk' way to navigate the hierarchy in SDK 17.
-            if (mConnection.mSdServer != null) {
-                this.mLm = mConnection.mSdServer.mLm;
-
-                if (this.mLm != null && mWebView != null) {
-                    Log.d(TAG, "Success: mLm found in mSdServer via mSdService");
-                    mWebView.loadUrl(mRemtoteUrl, getAuthHeaders());
-                }
-            } else {
-                Log.e(TAG, "Error: mSdServer is NULL inside mSdService!");
+            if (this.mLm != null && mWebView != null) {
+                Log.d(TAG, "Success: mLm found in mSdServer via mSdService");
+                mWebView.loadUrl(mRemtoteUrl, getAuthHeaders());
             }
         }
     }
@@ -175,10 +161,6 @@ public class RemoteDbActivity extends AppCompatActivity {
         return getResources().getIdentifier(name, "id", getPackageName());
     }
 
-    /* * UI Timer Logic - SDK 17 style
-     */
-    /* * SDK 17 Lifecycle Methods - Manual Management
-     */
     @Override
     protected void onStart() {
         super.onStart();
@@ -201,37 +183,22 @@ public class RemoteDbActivity extends AppCompatActivity {
         stopUiTimer();
     }
 
-    /*
-     * startUiTimer() - SDK 17 Anonymous Class Logic
-     * Ververst de UI elke seconde (1000ms).
-     */
     private void startUiTimer() {
         if (mUiTimer != null) {
-            Log.v(TAG, "startUiTimer - timer already running - cancelling it");
             mUiTimer.cancel();
             mUiTimer = null;
         }
-        Log.v(TAG, "startUiTimer() - starting new timer");
-        // CountDownTimer is veilig vanaf SDK 1
         mUiTimer = new UiTimer(1000, 1000);
         mUiTimer.start();
     }
 
-    /*
-     * stopUiTimer() - Voorkomt memory leaks op oude toestellen
-     */
     public void stopUiTimer() {
         if (mUiTimer != null) {
-            Log.v(TAG, "stopUiTimer(): cancelling timer");
             mUiTimer.cancel();
             mUiTimer = null;
         }
     }
 
-    /**
-     * UiTimer Class - SDK 17 Compliant
-     * Deze 'inner class' regelt de periodieke UI updates.
-     */
     private class UiTimer extends CountDownTimer {
         public UiTimer(long startTime, long interval) {
             super(startTime, interval);
@@ -239,14 +206,11 @@ public class RemoteDbActivity extends AppCompatActivity {
 
         @Override
         public void onTick(long l) {
-            // Niets doen bij elke tick, we wachten op onFinish
         }
 
         @Override
         public void onFinish() {
-            Log.v(TAG, "UiTimer - onFinish - Updating UI");
             updateUi();
-            // SDK 17: Handmatig herstarten voor een oneindige loop
             start();
         }
     }

@@ -1,79 +1,80 @@
-/*
-  MainActivity2 - en_GB
-  Repaired for 2024 LSA Audit - Fixing FragmentLog Symbol Errors
-*/
-
 package uk.org.openseizuredetector;
 
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.View;
+
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
-import uk.org.openseizuredetector.FragmentLog;
-import uk.org.openseizuredetector.FragmentCommon;
+
+import java.util.ArrayList;
+import java.util.List;
+
+// Imports van de Core Logica
+import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
+import uk.org.openseizuredetector.openseizuredetector.SdServiceConnection;
 
 /**
- * MainActivity2 - en_GB
- * Tabbed interface for OpenSeizureDetector.
- * Uses R-Free lookups to bypass SDK 17 'Eggshell' R-class failures.
+ * MainActivity2 - Hoofdscherm UI Layout
+ * Koppelt de display-schermen aan de centrale core logica.
  */
 public class MainActivity2 extends AppCompatActivity {
-    private final String TAG = "MainActivity2";
-    private ViewPager2 mFragmentPager;
+    private static final String TAG = "MainActivity2";
     private OsdUtil mUtil;
-    private Context mContext;
+    private SdServiceConnection mConnection;
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mContext = this;
-        mUtil = new OsdUtil(getApplicationContext(), new Handler());
+        
+        // Gebruik dynamische resource engine
+        mUtil = new OsdUtil(getApplicationContext(), mHandler);
+        int layoutId = mUtil.getResId("activity_main2", "layout");
+        if (layoutId != 0) setContentView(layoutId);
 
-        // R-Free Layout Binding
-        setContentView(mUtil.getResId("activity_main2", "layout"));
+        mConnection = new SdServiceConnection(getApplicationContext());
+        setupViewPager();
+    }
 
-        // Setup ViewPager2
-        mFragmentPager = findViewById(mUtil.getResId("pager", "id"));
-        if (mFragmentPager != null) {
-            mFragmentPager.setAdapter(new ScreenSlidePagerAdapter(this));
+    private void setupViewPager() {
+        ViewPager2 viewPager = findViewById(mUtil.getResId("fragment_pager", "id"));
+        if (viewPager != null) {
+            viewPager.setAdapter(new FragmentStateAdapter(this) {
+                @NonNull
+                @Override
+                public Fragment createFragment(int position) {
+                    switch (position) {
+                        case 0: return new FragmentCommon();
+                        case 1: return new FragmentOsdAlg();
+                        case 2: return new FragmentBatt();
+                        default: return new FragmentCommon();
+                    }
+                }
+
+                @Override
+                public int getItemCount() { return 3; }
+            });
         }
     }
 
-    /**
-     * ScreenSlidePagerAdapter - en_GB
-     * Managed fragment transitions for Audit and Monitoring tabs.
-     */
-    private class ScreenSlidePagerAdapter extends FragmentStateAdapter {
-        public ScreenSlidePagerAdapter(FragmentActivity fa) {
-            super(fa);
-        }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (mUtil.isServerRunning()) mConnection.doBindService();
+    }
 
-        @NonNull
-        @Override
-        public Fragment createFragment(int position) {
-            // en_GB: Switch between the live monitor and the empirical log audit trail
-            switch (position) {
-                case 0:
-                    return new FragmentCommon();
-                case 1:
-                    // De compiler kon FragmentLog niet vinden.
-                    // Zorg dat FragmentLog.java in dezelfde package staat.
-                    return new FragmentLog();
-                default:
-                    return new FragmentCommon();
-            }
-        }
-
-        @Override
-        public int getItemCount() {
-            return 2;
-        }
+    @Override
+    protected void onPause() {
+        super.onPause();
+        mUtil.unbindFromServer(this, mConnection);
     }
 }

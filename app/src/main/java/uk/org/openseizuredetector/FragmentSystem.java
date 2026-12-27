@@ -18,6 +18,8 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import androidx.appcompat.widget.LinearLayoutCompat;
 
+import uk.org.openseizuredetector.openseizuredetector.SdData;
+
 public class FragmentSystem extends FragmentOsdBaseClass {
     private static final String TAG = "FragmentSystem";
 
@@ -76,7 +78,7 @@ public class FragmentSystem extends FragmentOsdBaseClass {
     private void performUiUpdate() {
         // Battery logic - casting 'long' to 'int' for SDK 17 TextViews
         TextView battTv = (TextView) mRootView.findViewById(getViewId("battTv"));
-        if (battTv != null && mConnection.mSdService != null) {
+        if (battTv != null && mConnection != null && mConnection.mBound && mConnection.mSdService != null) {
             int watchBatt = (int) mConnection.mSdService.mSdData.batteryPc;
             int phoneBatt = mConnection.mSdService.mSdData.phoneBatteryPc;
             // String.format is safe in SDK 17
@@ -87,7 +89,7 @@ public class FragmentSystem extends FragmentOsdBaseClass {
 
     private void updateAlarmDisplay() {
         TextView alarmTv = (TextView) mRootView.findViewById(getViewId("alarmTv"));
-        if (alarmTv == null || mConnection.mSdService == null) return;
+        if (alarmTv == null || mConnection == null || !mConnection.mBound || mConnection.mSdService == null) return;
 
         SdData data = mConnection.mSdService.mSdData;
         // Fallback for missing fallAlarmStanding variable

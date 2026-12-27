@@ -18,9 +18,14 @@ import androidx.fragment.app.Fragment;
 import java.util.Timer;
 import java.util.TimerTask;
 
+// --- CRUCIALE IMPORTS VAN DE NIEUWE CORE LAYOUT ---
+import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
+import uk.org.openseizuredetector.openseizuredetector.SdServiceConnection;
+import uk.org.openseizuredetector.openseizuredetector.SdData;
+
 /**
- * FragmentOsdBaseClass - Base class for fragments using SdServiceConnection.
- * Refactored for en_GB standards and dynamic resource handling.
+ * FragmentOsdBaseClass - Display Base Class
+ * Gekoppeld aan de nieuwe Core logica in uk.org.openseizuredetector.openseizuredetector.
  */
 public class FragmentOsdBaseClass extends Fragment {
     protected String TAG = "FragmentOsdBaseClass";
@@ -42,7 +47,6 @@ public class FragmentOsdBaseClass extends Fragment {
         // Required empty public constructor
     }
 
-    // --- DYNAMIC RESOURCE HELPERS ---
     protected int resId(String name, String type) {
         if (isAdded()) {
             return getResources().getIdentifier(name, type, requireContext().getPackageName());
@@ -58,119 +62,45 @@ public class FragmentOsdBaseClass extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Log.i(TAG, "onCreate()");
         mContext = getContext();
         mUtil = new OsdUtil(mContext, updateUiHandler);
-
-        // FIX: Universele constructor met de juiste Service class
         mConnection = new SdServiceConnection(mContext);
-    }
-
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        int layoutId = resId("fragment_sd_data_viewer", "layout");
-        if (layoutId != 0) {
-            return inflater.inflate(layoutId, container, false);
-        }
-        return null;
-    }
-
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        mRootView = view;
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        Log.i(TAG, "onResume()");
-
-        // FIX: Gebruik de nieuwe doBindService logica
         if (mUtil.isServerRunning()) {
-            Log.i(TAG, "onResume() - Binding to Server");
             mConnection.doBindService();
-        } else {
-            Log.i(TAG, "onResume() - Server Not Running");
         }
-
         mUiTimer = new Timer();
         mUiTimer.schedule(new TimerTask() {
             @Override
-            public void run() {
-                updateUiOnUiThread();
-            }
+            public void run() { updateUiOnUiThread(); }
         }, 0, 1000);
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        Log.i(TAG, "onPause()");
-        if (mUiTimer != null) {
-            mUiTimer.cancel();
-            mUiTimer = null;
-        }
-        /* en_GB Java Explanation:
-         * In 2012, unbinding a service that wasn't bound would crash the app.
-         * We check mBound first. If true, we tell the Context to let go of the 'Aap' (the engine).
-         */
+        if (mUiTimer != null) { mUiTimer.cancel(); mUiTimer = null; }
         if (mConnection != null && mConnection.mBound) {
             try {
-                // We gebruiken de geparkeerde context om de verbinding te verbreken
                 mContext.unbindService(mConnection);
-                mConnection.mBound = false; // Reset de eierschaal status
-                Log.i(TAG, "Service successfully unbound from Fragment.");
-            } catch (Exception e) {
-                Log.e(TAG, "Unbind Error: " + e.toString());
-            }
+                mConnection.mBound = false;
+            } catch (Exception e) { Log.e(TAG, "Unbind Error: " + e.toString()); }
         }
     }
 
     private void updateUiOnUiThread() {
         updateUiHandler.post(() -> {
-            // isAdded() check voorkomt crashes als fragment al weg is (Issue 176)
             if (isAdded() && mContext != null && mRootView != null) {
-                try {
-                    updateUi();
-                } catch (Exception e) {
-                    Log.e(TAG, "updateUiOnUiThread() - exception: " + e.getMessage());
-                }
+                try { updateUi(); } catch (Exception e) { Log.e(TAG, "UI Update error: " + e.getMessage()); }
             }
         });
     }
 
-    /**
-     * Safely fetches a string resource by its name.
-     * Prevents "Resource Not Found" crashes during module migrations.
-     */
-    public String getStr(String key) {
-        if (mContext == null) return key;
-
-        int id = resId(key, "string");
-        if (id != 0) {
-            return mContext.getString(id);
-        } else {
-            // Fallback: return the key itself so the UI isn't empty if the string is missing
-            Log.w(TAG, "getStr: Resource not found for key: " + key);
-            return key;
-        }
-    }
-
-
-
-    /**
-     * Subclasses override this.
-     */
     protected void updateUi() {
-        TextView tv = (TextView) safeFind("fragment_sddata_viewer_tv1");
-        if (tv != null) {
-            if (mConnection != null && mConnection.mBound) {
-                tv.setText("Bound to Server");
-            } else {
-                tv.setText("****NOT BOUND TO SERVER***");
-            }
-        }
+        // Wordt overschreven door sub-classes
     }
 }

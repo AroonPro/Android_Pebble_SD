@@ -22,6 +22,8 @@ import com.github.mikephil.charting.formatter.ValueFormatter;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 
+import uk.org.openseizuredetector.openseizuredetector.SdData;
+
 /**
  * FragmentWatchSig - Refactored for en_GB OSD standards and MPAndroidChart 3.x.
  */
@@ -72,7 +74,7 @@ public class FragmentWatchSig extends FragmentOsdBaseClass {
         xAxis.setTextColor(Color.WHITE);
 
         YAxis yAxis = mLineChart.getAxisLeft();
-        yAxis.setAxisMaximum(-50f); // MPAndroidChart 3.x uses setAxisMaximum instead of setAxisMaxValue
+        yAxis.setAxisMaximum(-50f); 
         yAxis.setAxisMinimum(-100f);
         yAxis.setTextColor(Color.WHITE);
 
@@ -100,29 +102,31 @@ public class FragmentWatchSig extends FragmentOsdBaseClass {
             tvCurrSigStren.setText(String.valueOf((int) data.watchSignalStrength));
         }
 
-        double[] histArr = data.watchSignalStrengthBuff.getVals();
-        if (histArr != null && histArr.length > 0) {
-            lineDataSet.clear();
+        if (data.watchSignalStrengthBuff != null) {
+            int numVals = data.watchSignalStrengthBuff.getNumVals();
+            double[] histArr = new double[numVals];
+            data.watchSignalStrengthBuff.copyTo(histArr);
 
-            for (int i = 0; i < histArr.length; i++) {
-                // MPAndroidChart 3.x: Constructor is Entry(x, y)
-                lineDataSet.addEntry(new Entry((float) i, (float) histArr[i]));
+            if (histArr.length > 0) {
+                lineDataSet.clear();
+
+                for (int i = 0; i < histArr.length; i++) {
+                    lineDataSet.addEntry(new Entry((float) i, (float) histArr[i]));
+                }
+
+                LineData histLineData = new LineData(lineDataSet);
+                mLineChart.setData(histLineData);
+
+                float xSpan = (histArr.length * 5.0f) / 60.0f;
+                String descText = "Signal Strength History " + String.format("%.1f", xSpan) + " min";
+
+                Description description = new Description();
+                description.setText(descText);
+                description.setTextColor(Color.WHITE);
+                mLineChart.setDescription(description);
+
+                mLineChart.invalidate();
             }
-
-            // FIX: LineData no longer accepts x-values array in 3.x
-            LineData histLineData = new LineData(lineDataSet);
-            mLineChart.setData(histLineData);
-
-            // FIX: Description is now an object, not a String
-            float xSpan = (histArr.length * 5.0f) / 60.0f;
-            String descText = "Signal Strength History " + String.format("%.1f", xSpan) + " min";
-
-            Description description = new Description();
-            description.setText(descText);
-            description.setTextColor(Color.WHITE);
-            mLineChart.setDescription(description);
-
-            mLineChart.invalidate();
         }
     }
 }

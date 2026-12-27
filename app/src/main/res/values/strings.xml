@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">OpenSeizureDetector</string>
+    <string name="openseizuredetector_common_components_status">System Status</string>
+    <string name="fragment_system">System Information</string>
     <string name="changelog">
         "\n
         \nV4.2   - Added support for PineTime and BangleJS Watches using Bluetooth data source.
@@ -76,7 +78,6 @@
     <string name="authenticate">Log In</string>
     <string name="not_authenticated">Not Logged In</string>
     <string name="cancel">Cancel</string>
-    <!-- Strings related to login -->
     <string name="prompt_email">Email</string>
     <string name="prompt_password">Password</string>
     <string name="action_sign_in">Sign in or register</string>
@@ -145,7 +146,6 @@
     <string name="sms_location_alarm_active">SMS Location Alarm Active</string>
     <string name="sms_location_alarm_disabled">SMS Location Alarm Disabled</string>
     <string name="cancel_audible_not_sending_sms">Cancel Audible Active - not sending SMS</string>
-    <!--<string name="sms_alarm_disabled">SMS Alarms Disabled - not doing anything!</string>-->
     <string name="no_wifi_connection">Network State Changed - no Wifi Connection</string>
     <string name="no_active_network">Network State Changed - No Active Network</string>
     <string name="problem_parsing_preferences">Problem Parsing Preferences - Something won\'t work - Please go back to Settings and correct it!</string>
@@ -576,5 +576,4 @@
     <string name="BTpermissions_required">Bluetooth Permissions Required</string>
     <string name="BT_permissions_rationale">Bluetooth permissions are required to communicate with the bluetooth (BLE) data source</string>
     <string name="restart_server">Restart Server</string>
-    <string name=""
 </resources>

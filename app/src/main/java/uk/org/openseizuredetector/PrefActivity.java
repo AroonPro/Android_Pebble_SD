@@ -20,6 +20,7 @@ import android.widget.Button;
 import android.widget.Toast;
 
 import java.util.List;
+import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
 
 /**
  * PrefActivity - en_GB

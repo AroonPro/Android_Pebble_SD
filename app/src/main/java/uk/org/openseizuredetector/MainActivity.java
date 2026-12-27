@@ -6,9 +6,11 @@
 
 package uk.org.openseizuredetector;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -25,6 +27,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import uk.org.openseizuredetector.openseizuredetector.*;
 
 /**
  * MainActivity - en_GB
@@ -62,6 +65,18 @@ public class MainActivity extends AppCompatActivity {
         setupUI();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        registerReceiver(uiReceiver, new IntentFilter("uk.org.openseizuredetector.UI_UPDATE"), Context.RECEIVER_NOT_EXPORTED);
+    }
+
+    private final BroadcastReceiver uiReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            // De Activity is al open, we hoeven niets te doen of we updaten de view
+        }
+    };
     /**
      * setupUI - en_GB
      * Binds UI components using dynamic IDs to ensure 2026 build stability.

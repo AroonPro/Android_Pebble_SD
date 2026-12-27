@@ -11,6 +11,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+// Imports van de Core Logica
+import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
+
 /**
  * FragmentLog - en_GB
  * UI Fragment to display the empirical audit trail (Seizure Logs).

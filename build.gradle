@@ -1,29 +1,20 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 buildscript {
     repositories {
-        mavenCentral()
-        maven {
-            url 'https://maven.google.com/'
-            name 'Google'
-        }
         google()
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.4.0'
-        classpath 'com.google.gms:google-services:4.4.0'
-
+        classpath 'com.android.tools.build:gradle:8.13.2'
+        classpath 'com.google.gms:google-services:4.4.2'
     }
 }
+
 allprojects {
     repositories {
-        jcenter()
-        maven {
-            url 'https://maven.google.com/'
-            name 'Google'
-        }
         google()
-        maven { url 'https://jitpack.io' }   // for mpandroidchart
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
     }
     tasks.withType(JavaCompile).tap {
         configureEach {
@@ -32,20 +23,9 @@ allprojects {
     }
 }
 
-//exclude lifecycle-viewmodel-ktx after use of several Androidx libraries
+// exclude lifecycle-viewmodel-ktx after use of several Androidx libraries
 configurations {
     configureEach {
         exclude group: 'androidx.lifecycle', module: 'lifecycle-viewmodel-ktx'
-    }
-}
-
-dependencies {
-}
-
-
-if (hasProperty('buildScan')) {
-    buildScan {
-        termsOfServiceUrl = 'https://gradle.com/terms-of-service'
-        termsOfServiceAgree = 'yes'
     }
 }

@@ -1,14 +1,10 @@
 package uk.org.openseizuredetector;
 
 import android.graphics.Color;
-import android.content.Context;
 import android.os.Bundle;
-import android.util.Log;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
 import android.view.View.OnClickListener;
+import android.widget.TextView;
 
 import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.components.XAxis;
@@ -20,48 +16,37 @@ import com.github.mikephil.charting.formatter.ValueFormatter;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+
+import uk.org.openseizuredetector.openseizuredetector.CircBuf;
 
 /**
  * FragmentHrAlg - SDK 17 Integral 2024 Upgrade
- * * en_GB Java Documentation:
- * This class handles the Heart Rate (HR) algorithm visualisation.
- * It is 'Tuned' for SDK 17 (Jelly Bean) to ensure 2012 data-integrity
- * remains accessible in 2026.
- * * R-FREE STRATEGY:
- * We replace direct R-string references with dynamic lookups via Context,
- * ensuring the 'Eggshell' does not break if resource IDs shift.
  */
 public class FragmentHrAlg extends FragmentOsdBaseClass {
     private String TAG = "FragmentHrAlg";
 
     private LineChart mLineChart;
     private LineDataSet lineDataSet;
-    private TextView tvAvgAHr, tvHr, tv, tvCurrent;
-    private View mRootViewLocal; // Local reference to avoid fragment lifecycle 'Red Outs'
+    private TextView tvAvgAHr, tvHr, tv;
 
     public FragmentHrAlg() {
-        // Required empty public constructor for 2012 Fragment standards
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // SDK 17: Initialise dataset with manual colour hex for R-Free stability
         lineDataSet = new LineDataSet(new ArrayList<Entry>(), "Heart Rate History");
         lineDataSet.setValueTextColor(Color.BLACK);
         lineDataSet.setValueTextSize(18f);
         lineDataSet.setDrawValues(false);
         lineDataSet.setCircleSize(0f);
         lineDataSet.setLineWidth(3f);
-        lineDataSet.setColor(0xFFFF0000); // R-Free: Direct Hex for Red
+        lineDataSet.setColor(0xFFFF0000); 
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        // SDK 17: Replace Lambda with Anonymous Inner Class for OnClickListener
         if (mRootView != null) {
             View switchBtn = mRootView.findViewById(getResId("switch1", "id"));
             if (switchBtn != null) {
@@ -86,8 +71,8 @@ public class FragmentHrAlg extends FragmentOsdBaseClass {
         xAxis.setTextColor(Color.WHITE);
 
         YAxis yAxis = mLineChart.getAxisLeft();
-        yAxis.setAxisMinValue(40f);
-        yAxis.setAxisMaxValue(240f);
+        yAxis.setAxisMinimum(40f);
+        yAxis.setAxisMaximum(240f);
         yAxis.setTextColor(Color.WHITE);
 
         yAxis.setValueFormatter(new ValueFormatter() {
@@ -101,7 +86,6 @@ public class FragmentHrAlg extends FragmentOsdBaseClass {
 
     @Override
     protected void updateUi() {
-        // SDK 17 Striped: No Objects.isNull, use classic != null
         if (mRootView == null || !isAdded() || !isVisible()) return;
 
         tv = (TextView) mRootView.findViewById(getResId("fragment_hr_alg_tv1", "id"));
@@ -111,11 +95,9 @@ public class FragmentHrAlg extends FragmentOsdBaseClass {
         if (mConnection != null && mConnection.mBound && mConnection.mSdServer != null) {
             if (tv != null) tv.setText("Bound to Server");
 
-            // Accessing the 'Kirk' bridge directly for Heart Rate data
             if (tvHr != null)
-                tvHr.setText(String.valueOf((short) mConnection.mSdServer.mSdData.mHR));
+                tvHr.setText(String.valueOf((short) mConnection.mSdServer.mSdData.mHr));
 
-            // Extracting Circular Buffer data from the engine
             if (mConnection.mSdServer.mSdDataSource != null &&
                     mConnection.mSdServer.mSdDataSource.mSdAlgHr != null) {
 
@@ -127,31 +109,22 @@ public class FragmentHrAlg extends FragmentOsdBaseClass {
         }
     }
 
-    /**
-     * renderGraph - SDK 17 Integral & Scope Fix
-     * * en_GB Java Documentation:
-     * We declare nPoints at the method level to ensure it is visible
-     * for the xSpan calculation used in the LSA audit description.
-     */
     private void renderGraph(CircBuf hrHist) {
-        // 1. Declareer nPoints DIRECT aan het begin van de methode
         int nPoints = hrHist.getNumVals();
-        double[] vals = hrHist.getVals();
+        double[] vals = new double[nPoints];
+        hrHist.copyTo(vals);
 
         lineDataSet.clear();
 
-        // 2. Gebruik nPoints in de loop
         for (int i = 0; i < nPoints; i++) {
-            lineDataSet.addEntry(new Entry((float) vals[i], i));
+            lineDataSet.addEntry(new Entry((float) i, (float) vals[i]));
         }
 
         LineData hrData = new LineData(lineDataSet);
         mLineChart.setData(hrData);
 
-        // 3. THE FIX: nPoints is nu hier 'In Scope' voor de berekening
         float xSpan = (nPoints * 5.0f) / 60.0f;
 
-        // Maak het Description object (zoals we eerder hebben gefixt)
         com.github.mikephil.charting.components.Description description =
                 new com.github.mikephil.charting.components.Description();
 
@@ -164,10 +137,6 @@ public class FragmentHrAlg extends FragmentOsdBaseClass {
         mLineChart.invalidate();
     }
 
-    /**
-     * getResId - The R-Free Engine
-     * en_GB: Dynamic resource lookup to avoid R.id compile errors.
-     */
     private int getResId(String name, String type) {
         if (getActivity() == null) return 0;
         return getActivity().getResources().getIdentifier(name, type, getActivity().getPackageName());
