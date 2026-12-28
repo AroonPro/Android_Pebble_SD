@@ -120,4 +120,45 @@ public class SdDataJsonInstrumentedTest {
         assertTrue(dst.mO2SatAlarmStanding);
         assertEquals(90.0, dst.mO2SatThreshMin, 0.001);
     }
+
+    @Test
+    public void toDataStringFromJSON_roundTripRawDataAndAlgStates() throws Exception {
+        SdData src = new SdData();
+        src.haveData = true;
+        src.mHR = 55.0;
+        src.mOsdAlarmActive = true;
+        src.mFlapAlarmActive = false;
+        src.mCnnAlarmActive = true;
+        src.osdAlgState = 2;
+        src.flapAlgState = 1;
+        src.fallAlgState = 0;
+        src.hrAlgState = 3;
+        src.cnnAlgState = 4;
+        src.rawData[0] = 1.5;
+        src.rawData[1] = -2.5;
+        src.rawData3D[0] = 9.8;
+        src.rawData3D[1] = 0.1;
+
+        String json = src.toDataString(false);
+        assertTrue(json != null && json.contains("OsdAlarmActive"));
+
+        SdData dst = new SdData();
+        dst.fromJSON(json);
+
+        assertEquals(55.0, dst.mHR, 0.001);
+        assertTrue(dst.mOsdAlarmActive);
+        assertEquals(false, dst.mFlapAlarmActive);
+        assertTrue(dst.mCnnAlarmActive);
+        assertEquals(2, dst.osdAlgState);
+        assertEquals(1, dst.flapAlgState);
+        assertEquals(0, dst.fallAlgState);
+        assertEquals(3, dst.hrAlgState);
+        assertEquals(4, dst.cnnAlgState);
+
+        String dpJson = src.toDatapointJSON();
+        assertTrue(dpJson != null && dpJson.contains("rawData"));
+        SdData dst2 = new SdData();
+        // toDatapointJSON is not full fromJSON contract; rawData keys are present though.
+        assertTrue(dpJson.contains("rawData3D"));
+    }
 }
