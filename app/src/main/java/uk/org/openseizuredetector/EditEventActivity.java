@@ -9,10 +9,10 @@ import android.view.View;
 import androidx.appcompat.app.AppCompatActivity;
 
 // Imports van de Core Logica
-import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
-import uk.org.openseizuredetector.openseizuredetector.SdServiceConnection;
-import uk.org.openseizuredetector.openseizuredetector.WebApiConnection;
-import uk.org.openseizuredetector.openseizuredetector.LogManager;
+import uk.org.openseizuredetector.openseizuredetector.utils.OsdUtil;
+import uk.org.openseizuredetector.openseizuredetector.client.SdServiceConnection;
+import uk.org.openseizuredetector.openseizuredetector.comms.WebApiConnection;
+import uk.org.openseizuredetector.openseizuredetector.data.logging.LogManager;
 
 /**
  * EditEventActivity - Display logic for editing seizure events.

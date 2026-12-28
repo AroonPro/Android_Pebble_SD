@@ -27,9 +27,9 @@ import android.widget.TextView;
 import java.util.HashMap;
 
 // Imports van de Core Logica
-import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
-import uk.org.openseizuredetector.openseizuredetector.SdServiceConnection;
-import uk.org.openseizuredetector.openseizuredetector.LogManager;
+import uk.org.openseizuredetector.openseizuredetector.utils.OsdUtil;
+import uk.org.openseizuredetector.openseizuredetector.client.SdServiceConnection;
+import uk.org.openseizuredetector.openseizuredetector.data.logging.LogManager;
 
 public class RemoteDbActivity extends AppCompatActivity {
     private String TAG = "RemoteDbActivity";

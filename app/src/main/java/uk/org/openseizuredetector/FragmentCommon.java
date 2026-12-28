@@ -12,7 +12,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 // Imports van de Core Logica
-import uk.org.openseizuredetector.openseizuredetector.SdData;
+import uk.org.openseizuredetector.openseizuredetector.data.SdData;
 import uk.org.openseizuredetector.openseizuredetector.AlarmState;
 
 /**

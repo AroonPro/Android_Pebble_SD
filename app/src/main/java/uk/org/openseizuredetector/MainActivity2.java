@@ -21,8 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 // Imports van de Core Logica
-import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
-import uk.org.openseizuredetector.openseizuredetector.SdServiceConnection;
+import uk.org.openseizuredetector.openseizuredetector.utils.OsdUtil;
+import uk.org.openseizuredetector.openseizuredetector.client.SdServiceConnection;
 
 /**
  * MainActivity2 - Hoofdscherm UI Layout

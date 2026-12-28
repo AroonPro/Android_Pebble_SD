@@ -10,7 +10,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 
-import uk.org.openseizuredetector.openseizuredetector.SdData;
+import uk.org.openseizuredetector.openseizuredetector.data.SdData;
 
 /**
  * FragmentBatt - Battery History Display

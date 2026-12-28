@@ -19,7 +19,7 @@ import com.github.mikephil.charting.formatter.ValueFormatter;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 
-import uk.org.openseizuredetector.openseizuredetector.CircBuf;
+import uk.org.openseizuredetector.openseizuredetector.utils.CircBuf;
 
 /**
  * FragmentHrAlg - SDK 17 Integral 2024 Upgrade

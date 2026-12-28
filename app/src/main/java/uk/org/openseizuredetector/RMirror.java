@@ -11,7 +11,7 @@ package uk.org.openseizuredetector;
 import android.content.Context;
 import android.os.Handler;
 import android.util.Log;
-import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
+import uk.org.openseizuredetector.openseizuredetector.utils.OsdUtil;
 
 /**
  * RMirror - en_GB

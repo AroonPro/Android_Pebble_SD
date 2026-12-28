@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 // Imports van de Core Logica (uk.org.openseizuredetector.openseizuredetector)
-import uk.org.openseizuredetector.openseizuredetector.SdData;
+import uk.org.openseizuredetector.openseizuredetector.data.SdData;
 import uk.org.openseizuredetector.openseizuredetector.AlarmState;
 
 /**

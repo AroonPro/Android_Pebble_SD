@@ -20,7 +20,7 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import androidx.appcompat.widget.LinearLayoutCompat;
 
-import uk.org.openseizuredetector.openseizuredetector.SdData;
+import uk.org.openseizuredetector.openseizuredetector.data.SdData;
 
 public class FragmentSystem extends FragmentOsdBaseClass {
     private static final String TAG = "FragmentSystem";

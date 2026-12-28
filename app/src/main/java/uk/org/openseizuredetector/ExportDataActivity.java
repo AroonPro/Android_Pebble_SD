@@ -23,9 +23,9 @@ import java.util.Calendar;
 import java.util.Date;
 
 // Imports van de Core Logica
-import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
-import uk.org.openseizuredetector.openseizuredetector.SdServiceConnection;
-import uk.org.openseizuredetector.openseizuredetector.LogManager;
+import uk.org.openseizuredetector.openseizuredetector.utils.OsdUtil;
+import uk.org.openseizuredetector.openseizuredetector.client.SdServiceConnection;
+import uk.org.openseizuredetector.openseizuredetector.data.logging.LogManager;
 import uk.org.openseizuredetector.openseizuredetector.SdServer;
 
 /**

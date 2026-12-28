@@ -21,9 +21,9 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 // --- CRUCIALE IMPORTS VAN DE NIEUWE CORE LAYOUT ---
-import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
-import uk.org.openseizuredetector.openseizuredetector.SdServiceConnection;
-import uk.org.openseizuredetector.openseizuredetector.SdData;
+import uk.org.openseizuredetector.openseizuredetector.utils.OsdUtil;
+import uk.org.openseizuredetector.openseizuredetector.client.SdServiceConnection;
+import uk.org.openseizuredetector.openseizuredetector.data.SdData;
 
 /**
  * FragmentOsdBaseClass - Display Base Class

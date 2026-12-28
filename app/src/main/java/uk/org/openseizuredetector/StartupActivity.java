@@ -32,6 +32,12 @@ import com.rohitss.uceh.UCEHandler;
 import java.util.Timer;
 import java.util.TimerTask;
 import uk.org.openseizuredetector.openseizuredetector.*;
+import uk.org.openseizuredetector.openseizuredetector.utils.CircBuf;
+import uk.org.openseizuredetector.openseizuredetector.data.logging.LogManager;
+import uk.org.openseizuredetector.openseizuredetector.comms.WebApiConnection;
+import uk.org.openseizuredetector.openseizuredetector.data.SdData;
+import uk.org.openseizuredetector.openseizuredetector.client.SdServiceConnection;
+import uk.org.openseizuredetector.openseizuredetector.utils.OsdUtil;
 
 /**
  * StartupActivity - en_GB

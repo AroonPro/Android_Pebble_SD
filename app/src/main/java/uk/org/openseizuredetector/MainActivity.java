@@ -30,6 +30,12 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import uk.org.openseizuredetector.openseizuredetector.*;
+import uk.org.openseizuredetector.openseizuredetector.utils.CircBuf;
+import uk.org.openseizuredetector.openseizuredetector.data.logging.LogManager;
+import uk.org.openseizuredetector.openseizuredetector.comms.WebApiConnection;
+import uk.org.openseizuredetector.openseizuredetector.data.SdData;
+import uk.org.openseizuredetector.openseizuredetector.client.SdServiceConnection;
+import uk.org.openseizuredetector.openseizuredetector.utils.OsdUtil;
 
 /**
  * MainActivity - en_GB

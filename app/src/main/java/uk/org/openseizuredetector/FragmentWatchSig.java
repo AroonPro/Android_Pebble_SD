@@ -24,7 +24,7 @@ import com.github.mikephil.charting.formatter.ValueFormatter;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 
-import uk.org.openseizuredetector.openseizuredetector.SdData;
+import uk.org.openseizuredetector.openseizuredetector.data.SdData;
 
 /**
  * FragmentWatchSig - Refactored for en_GB OSD standards and MPAndroidChart 3.x.

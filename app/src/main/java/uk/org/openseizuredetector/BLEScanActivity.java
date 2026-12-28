@@ -18,8 +18,8 @@ import android.widget.ListView;
 
 import androidx.preference.PreferenceManager;
 
-import uk.org.openseizuredetector.openseizuredetector.OsdUtil;
-import uk.org.openseizuredetector.openseizuredetector.SdServiceConnection;
+import uk.org.openseizuredetector.openseizuredetector.utils.OsdUtil;
+import uk.org.openseizuredetector.openseizuredetector.client.SdServiceConnection;
 
 /**
  * BLEScanActivity - Handles Bluetooth LE Device Scanning
