@@ -95,6 +95,8 @@ public class SdDataJsonInstrumentedTest {
         src.mO2SatAlarmActive = true;
         src.mO2SatAlarmStanding = true;
         src.mO2SatThreshMin = 90.0;
+        src.mAdaptiveHrAlarmStanding = true;
+        src.mAverageHrAlarmStanding = true;
 
         String json = src.toDataString(false);
         assertTrue(json != null);
@@ -119,6 +121,8 @@ public class SdDataJsonInstrumentedTest {
         assertTrue(dst.mO2SatAlarmActive);
         assertTrue(dst.mO2SatAlarmStanding);
         assertEquals(90.0, dst.mO2SatThreshMin, 0.001);
+        assertTrue(dst.mAdaptiveHrAlarmStanding);
+        assertTrue(dst.mAverageHrAlarmStanding);
     }
 
     @Test
