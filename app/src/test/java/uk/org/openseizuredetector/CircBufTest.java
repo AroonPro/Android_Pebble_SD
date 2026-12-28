@@ -122,4 +122,11 @@ public class CircBufTest extends TestCase {
         assertEquals(0.0, target[0], 1e-9);
         assertEquals(1.0, target[1], 1e-9);
     }
+
+    public void testEmptyBuffer() {
+        assertEquals(0, mCb.getNumVals());
+        double[] vals = mCb.getVals();
+        assertEquals(0, vals.length);
+        assertEquals(-1.0, mCb.getAverageVal(), 1e-9);
+    }
 }
