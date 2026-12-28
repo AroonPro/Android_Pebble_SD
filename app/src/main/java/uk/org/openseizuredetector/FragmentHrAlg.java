@@ -98,7 +98,7 @@ public class FragmentHrAlg extends FragmentOsdBaseClass {
             if (tv != null) tv.setText("Bound to Server");
 
             if (tvHr != null)
-                tvHr.setText(String.valueOf((short) mConnection.mSdServer.mSdData.mHr));
+                tvHr.setText(String.valueOf((short) mConnection.mSdServer.mSdData.mHR));
 
             if (mConnection.mSdServer.mSdDataSource != null &&
                     mConnection.mSdServer.mSdDataSource.mSdAlgHr != null) {
