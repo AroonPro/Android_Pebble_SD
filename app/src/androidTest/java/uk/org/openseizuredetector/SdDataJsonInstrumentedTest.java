@@ -200,4 +200,27 @@ public class SdDataJsonInstrumentedTest {
         assertEquals(111, dst.flapSpecPower);
         assertEquals(22, dst.flapRoiPower);
     }
+
+    @Test
+    public void toDataStringFromJSON_roundTripPhoneBatteryAndSpec() throws Exception {
+        SdData src = new SdData();
+        src.haveData = true;
+        src.phoneBatteryPc = 77;
+        src.maxVal = 1234;
+        src.maxFreq = 9;
+        src.specPower = 555;
+        src.roiPower = 66;
+
+        String json = src.toDataString(false);
+        assertTrue(json != null);
+
+        SdData dst = new SdData();
+        dst.fromJSON(json);
+
+        assertEquals(77, dst.phoneBatteryPc);
+        assertEquals(1234, dst.maxVal);
+        assertEquals(9, dst.maxFreq);
+        assertEquals(555, dst.specPower);
+        assertEquals(66, dst.roiPower);
+    }
 }
