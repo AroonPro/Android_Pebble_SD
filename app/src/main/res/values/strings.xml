@@ -221,7 +221,7 @@
     <string name="sms_numbers_title">SMS Alarm numbers</string>
     <string name="sms_message_summary">Message to be Sent by SMS when a Seizure is Detected.</string>
     <string name="sms_message_title">SMS Message</string>
-    <string name="server_ip_summary">IP Address of OpenSeizureDetector Server (e.g. 192.168.1.175).</string>
+    <string name="server_ip_summary">IP Address of OpenSeizureDetector Server (e.g. 192.0.2.10).</string>
     <string name="server_ip_title">Server IP Address.</string>
     <string name="network_update_period_summary">Period between server data requests in miliseconds.</string>
     <string name="network_update_period_title">Data Update Period (ms)</string>
