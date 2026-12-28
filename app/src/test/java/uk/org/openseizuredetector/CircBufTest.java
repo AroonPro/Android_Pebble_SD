@@ -101,4 +101,16 @@ public class CircBufTest extends TestCase {
         assertEquals(sum/9, avVal, 1e-5);
 
     }
+
+    public void testCopyToAndMeta() {
+        assertEquals(10, mCb.getBufferLength());
+        assertEquals(-1.0, mCb.getErrorValue(), 1e-9);
+        for (int i=0;i<5;i++) mCb.add(i);
+        assertEquals(5, mCb.getNumVals());
+        double[] target = new double[5];
+        int copied = mCb.copyTo(target);
+        assertEquals(5, copied);
+        assertEquals(0.0, target[0], 1e-9);
+        assertEquals(4.0, target[4], 1e-9);
+    }
 }
