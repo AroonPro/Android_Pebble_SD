@@ -17,13 +17,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import java.util.Timer;
-import java.util.TimerTask;
-
 // --- CRUCIALE IMPORTS VAN DE NIEUWE CORE LAYOUT ---
 import uk.org.openseizuredetector.openseizuredetector.utils.OsdUtil;
 import uk.org.openseizuredetector.openseizuredetector.client.SdServiceConnection;
 import uk.org.openseizuredetector.openseizuredetector.data.SdData;
+import uk.org.openseizuredetector.openseizuredetector.AndroidSdService;
 
 /**
  * FragmentOsdBaseClass - Display Base Class
@@ -35,7 +33,6 @@ public class FragmentOsdBaseClass extends Fragment {
     protected OsdUtil mUtil;
     protected SdServiceConnection mConnection;
     protected final Handler updateUiHandler = new Handler(Looper.getMainLooper());
-    protected Timer mUiTimer;
     protected View mRootView;
 
     protected int okColour = Color.BLUE;
@@ -75,17 +72,14 @@ public class FragmentOsdBaseClass extends Fragment {
         if (mUtil.isServerRunning()) {
             mConnection.doBindService();
         }
-        mUiTimer = new Timer();
-        mUiTimer.schedule(new TimerTask() {
-            @Override
-            public void run() { updateUiOnUiThread(); }
-        }, 0, 1000);
+        // LiveData observer replaces polling timer.
+        AndroidSdService.uiSignal.observe(getViewLifecycleOwner(), ts -> updateUiOnUiThread());
+        updateUiOnUiThread();
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        if (mUiTimer != null) { mUiTimer.cancel(); mUiTimer = null; }
         if (mConnection != null && mConnection.mBound) {
             try {
                 mContext.unbindService(mConnection);
