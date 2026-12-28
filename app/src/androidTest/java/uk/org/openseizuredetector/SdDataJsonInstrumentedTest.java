@@ -161,4 +161,43 @@ public class SdDataJsonInstrumentedTest {
         // toDatapointJSON is not full fromJSON contract; rawData keys are present though.
         assertTrue(dpJson.contains("rawData3D"));
     }
+
+    @Test
+    public void toDataStringFromJSON_roundTripFlapAdaptiveAndSignal() throws Exception {
+        SdData src = new SdData();
+        src.haveData = true;
+        src.mHR = 70.0;
+        src.mAdaptiveHrAverage = 68.5;
+        src.mAverageHrAverage = 69.0;
+        src.mPseizure = 0.12;
+        src.watchSignalStrength = -55f;
+        src.flapSimpleSpec[0] = 3;
+        src.flapSimpleSpec[2] = 7;
+        src.flapAlarmFreqMin = 4;
+        src.flapAlarmFreqMax = 9;
+        src.flapAlarmThresh = 200;
+        src.flapAlarmRatioThresh = 40;
+        src.flapSpecPower = 111;
+        src.flapRoiPower = 22;
+
+        String json = src.toDataString(false);
+        assertTrue(json != null);
+
+        SdData dst = new SdData();
+        dst.fromJSON(json);
+
+        assertEquals(70.0, dst.mHR, 0.001);
+        assertEquals(68.5, dst.mAdaptiveHrAverage, 0.001);
+        assertEquals(69.0, dst.mAverageHrAverage, 0.001);
+        assertEquals(0.12, dst.mPseizure, 0.0001);
+        assertEquals(-55f, dst.watchSignalStrength, 0.001f);
+        assertEquals(3, dst.flapSimpleSpec[0]);
+        assertEquals(7, dst.flapSimpleSpec[2]);
+        assertEquals(4, dst.flapAlarmFreqMin);
+        assertEquals(9, dst.flapAlarmFreqMax);
+        assertEquals(200, dst.flapAlarmThresh);
+        assertEquals(40, dst.flapAlarmRatioThresh);
+        assertEquals(111, dst.flapSpecPower);
+        assertEquals(22, dst.flapRoiPower);
+    }
 }
