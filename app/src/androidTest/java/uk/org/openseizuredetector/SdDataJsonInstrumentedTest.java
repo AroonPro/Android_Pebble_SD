@@ -74,4 +74,50 @@ public class SdDataJsonInstrumentedTest {
         assertEquals(2, dst.mlModelStates[0]);
         assertTrue(dst.mlModelActive[0]);
     }
+
+    @Test
+    public void toDataStringFromJSON_roundTripSettingsAndAlarmFields() throws Exception {
+        SdData src = new SdData();
+        src.haveSettings = true;
+        src.alarmCause = "HR";
+        src.faultCause = "NET";
+        src.mSdMode = 1;
+        src.mSampleFreq = 25;
+        src.analysisPeriod = 5;
+        src.alarmFreqMin = 3;
+        src.alarmFreqMax = 8;
+        src.alarmThresh = 100;
+        src.alarmRatioThresh = 30;
+        src.mHRAlarmActive = true;
+        src.mHRAlarmStanding = false;
+        src.mHRThreshMin = 40.0;
+        src.mHRThreshMax = 120.0;
+        src.mO2SatAlarmActive = true;
+        src.mO2SatAlarmStanding = true;
+        src.mO2SatThreshMin = 90.0;
+
+        String json = src.toDataString(false);
+        assertTrue(json != null);
+
+        SdData dst = new SdData();
+        dst.fromJSON(json);
+
+        assertTrue(dst.haveSettings);
+        assertEquals("HR", dst.alarmCause);
+        assertEquals("NET", dst.faultCause);
+        assertEquals(1, dst.mSdMode);
+        assertEquals(25, dst.mSampleFreq);
+        assertEquals(5, dst.analysisPeriod);
+        assertEquals(3, dst.alarmFreqMin);
+        assertEquals(8, dst.alarmFreqMax);
+        assertEquals(100, dst.alarmThresh);
+        assertEquals(30, dst.alarmRatioThresh);
+        assertTrue(dst.mHRAlarmActive);
+        assertEquals(false, dst.mHRAlarmStanding);
+        assertEquals(40.0, dst.mHRThreshMin, 0.001);
+        assertEquals(120.0, dst.mHRThreshMax, 0.001);
+        assertTrue(dst.mO2SatAlarmActive);
+        assertTrue(dst.mO2SatAlarmStanding);
+        assertEquals(90.0, dst.mO2SatThreshMin, 0.001);
+    }
 }
