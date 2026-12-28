@@ -69,6 +69,7 @@ public class SdDataCopyFromTest extends TestCase {
         src.mAdaptiveHrAverage = 68.5;
         src.mAverageHrAverage = 69.0;
         src.mPseizure = 0.12;
+        src.mAccelMagStdDev = 12.5;
         src.osdAlgState = 2;
         src.flapAlgState = 1;
         src.mlNumModels = 1;
@@ -97,6 +98,7 @@ public class SdDataCopyFromTest extends TestCase {
         assertEquals(68.5, dst.mAdaptiveHrAverage, 0.001);
         assertEquals(69.0, dst.mAverageHrAverage, 0.001);
         assertEquals(0.12, dst.mPseizure, 0.0001);
+        assertEquals(12.5, dst.mAccelMagStdDev, 0.001);
         assertEquals(2, dst.osdAlgState);
         assertEquals(1, dst.flapAlgState);
         assertEquals(1, dst.mlNumModels);
