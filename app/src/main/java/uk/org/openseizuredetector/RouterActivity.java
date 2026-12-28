@@ -1,5 +1,7 @@
 package uk.org.openseizuredetector;
 
+// BOUNDARY: frontend-ui (Activity) — UI only; no executable business logic here
+
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;

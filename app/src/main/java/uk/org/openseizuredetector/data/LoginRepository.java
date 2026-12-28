@@ -1,5 +1,7 @@
 package uk.org.openseizuredetector.data;
 
+// BOUNDARY: frontend (auth/ui data) — login UI data path
+
 import uk.org.openseizuredetector.data.model.LoggedInUser;
 
 /**

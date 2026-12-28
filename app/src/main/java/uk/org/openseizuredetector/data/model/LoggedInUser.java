@@ -1,5 +1,7 @@
 package uk.org.openseizuredetector.data.model;
 
+// BOUNDARY: shared (auth model/data)
+
 /**
  * Data class that captures user information for logged in users retrieved from LoginRepository
  */

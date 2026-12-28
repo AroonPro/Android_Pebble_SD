@@ -6,6 +6,8 @@
 
 package uk.org.openseizuredetector;
 
+// BOUNDARY: frontend-ui (Activity) — UI only; no executable business logic here
+
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;

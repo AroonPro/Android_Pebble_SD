@@ -1,5 +1,7 @@
 package uk.org.openseizuredetector;
 
+// BOUNDARY: frontend-ui (Fragment) — UI only; no executable business logic here
+
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;

@@ -24,6 +24,8 @@
 */
 package uk.org.openseizuredetector;
 
+// BOUNDARY: backend/platform (BroadcastReceiver)
+
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;

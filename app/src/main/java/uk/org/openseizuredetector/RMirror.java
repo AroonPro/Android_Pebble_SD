@@ -6,6 +6,8 @@
 
 package uk.org.openseizuredetector;
 
+// BOUNDARY: frontend-ui helper (view mirror)
+
 import android.content.Context;
 import android.os.Handler;
 import android.util.Log;
