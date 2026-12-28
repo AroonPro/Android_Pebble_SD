@@ -113,4 +113,13 @@ public class CircBufTest extends TestCase {
         assertEquals(0.0, target[0], 1e-9);
         assertEquals(4.0, target[4], 1e-9);
     }
+
+    public void testCopyToRespectsTargetLength() {
+        for (int i=0;i<5;i++) mCb.add(i);
+        double[] target = new double[2];
+        int copied = mCb.copyTo(target);
+        assertEquals(2, copied);
+        assertEquals(0.0, target[0], 1e-9);
+        assertEquals(1.0, target[1], 1e-9);
+    }
 }
