@@ -39,4 +39,13 @@ public class SdDataCopyFromTest extends TestCase {
         dst.copyFrom(null);
         assertEquals(10, dst.batteryPc);
     }
+
+    public void testCopyFromCopiesArrayReferencesWithoutAlloc() {
+        SdData src = new SdData();
+        SdData dst = new SdData();
+        double[] raw = new double[] {1.0, 2.0};
+        src.rawData = raw;
+        dst.copyFrom(src);
+        assertSame(raw, dst.rawData);
+    }
 }
