@@ -2,6 +2,9 @@ apply plugin: 'com.android.application'
 apply plugin: 'com.google.gms.google-services'
 
 android {
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
     namespace 'uk.org.openseizuredetector'
     compileSdk 34
 
