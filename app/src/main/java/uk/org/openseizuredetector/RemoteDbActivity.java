@@ -12,7 +12,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.os.CountDownTimer;
 import android.os.Handler;
 import android.os.Looper;
 import androidx.preference.PreferenceManager;
@@ -30,11 +29,11 @@ import java.util.HashMap;
 import uk.org.openseizuredetector.openseizuredetector.utils.OsdUtil;
 import uk.org.openseizuredetector.openseizuredetector.client.SdServiceConnection;
 import uk.org.openseizuredetector.openseizuredetector.data.logging.LogManager;
+import uk.org.openseizuredetector.openseizuredetector.AndroidSdService;
 
 public class RemoteDbActivity extends AppCompatActivity {
     private String TAG = "RemoteDbActivity";
     private Context mContext;
-    private UiTimer mUiTimer;
     private LogManager mLm;
     private WebView mWebView;
     private SdServiceConnection mConnection;
@@ -85,6 +84,14 @@ public class RemoteDbActivity extends AppCompatActivity {
             WebSettings webSettings = mWebView.getSettings();
             webSettings.setJavaScriptEnabled(true);
         }
+
+        // LiveData observer replaces polling timer.
+        AndroidSdService.uiSignal.observe(this, new androidx.lifecycle.Observer<Long>() {
+            @Override
+            public void onChanged(Long ts) {
+                updateUi();
+            }
+        });
     }
 
     private void waitForConnection() {
@@ -174,46 +181,7 @@ public class RemoteDbActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        Log.v(TAG, "onResume() - Starting UI Timer");
-        startUiTimer();
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        Log.v(TAG, "onPause() - Stopping UI Timer");
-        stopUiTimer();
-    }
-
-    private void startUiTimer() {
-        if (mUiTimer != null) {
-            mUiTimer.cancel();
-            mUiTimer = null;
-        }
-        mUiTimer = new UiTimer(1000, 1000);
-        mUiTimer.start();
-    }
-
-    public void stopUiTimer() {
-        if (mUiTimer != null) {
-            mUiTimer.cancel();
-            mUiTimer = null;
-        }
-    }
-
-    private class UiTimer extends CountDownTimer {
-        public UiTimer(long startTime, long interval) {
-            super(startTime, interval);
-        }
-
-        @Override
-        public void onTick(long l) {
-        }
-
-        @Override
-        public void onFinish() {
-            updateUi();
-            start();
-        }
+        Log.v(TAG, "onResume()");
+        updateUi();
     }
 }
