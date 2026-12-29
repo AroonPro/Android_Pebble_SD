@@ -35,6 +35,18 @@ import uk.org.openseizuredetector.openseizuredetector.AlarmState;
  */
 public class FragmentOsdAlg extends FragmentOsdBaseClass {
     private String TAG = "FragmentOsdAlg";
+    private final List<BarEntry> mYBarVals = new ArrayList<>();
+    private final List<Integer> mColors = new ArrayList<>();
+    private final Description mDesc = new Description();
+    private final ValueFormatter mIntFormatter = new ValueFormatter() {
+        private final DecimalFormat mDf = new DecimalFormat("####");
+        @Override
+        public String getFormattedValue(float v) { return mDf.format(v); }
+    };
+    private final ValueFormatter mXAxisFormatter = new ValueFormatter() {
+        @Override
+        public String getFormattedValue(float value) { return (int) value + "-" + ((int) value + 1) + "Hz"; }
+    };
 
     public FragmentOsdAlg() {
         // Required empty public constructor
@@ -104,42 +116,35 @@ public class FragmentOsdAlg extends FragmentOsdBaseClass {
         BarChart mChart = (BarChart) safeFind("chart1");
         if (mChart == null) return;
 
-        List<BarEntry> yBarVals = new ArrayList<>();
-        List<Integer> colors = new ArrayList<>();
+        mYBarVals.clear();
+        mColors.clear();
 
         for (int i = 0; i < 10; i++) {
             float val = (data.simpleSpec != null && i < data.simpleSpec.length) ? data.simpleSpec[i] : 0f;
-            yBarVals.add(new BarEntry((float) i, val));
-            if (i < data.alarmFreqMin || i > data.alarmFreqMax) colors.add(Color.GRAY);
-            else colors.add(Color.RED);
+            mYBarVals.add(new BarEntry((float) i, val));
+            if (i < data.alarmFreqMin || i > data.alarmFreqMax) mColors.add(Color.GRAY);
+            else mColors.add(Color.RED);
         }
 
-        BarDataSet barDataSet = new BarDataSet(yBarVals, "Spectrum");
-        barDataSet.setColors(colors);
+        BarDataSet barDataSet = new BarDataSet(mYBarVals, "Spectrum");
+        barDataSet.setColors(mColors);
         barDataSet.setDrawValues(true);
         barDataSet.setValueTextColor(Color.WHITE);
 
         BarData barData = new BarData(barDataSet);
         barData.setBarWidth(0.8f);
-        barData.setValueFormatter(new ValueFormatter() {
-            @Override
-            public String getFormattedValue(float v) { return new DecimalFormat("####").format(v); }
-        });
+        barData.setValueFormatter(mIntFormatter);
 
         mChart.setData(barData);
-        Description desc = new Description();
-        desc.setText("");
-        mChart.setDescription(desc);
+        mDesc.setText("");
+        mChart.setDescription(mDesc);
         mChart.getLegend().setEnabled(false);
 
         XAxis xAxis = mChart.getXAxis();
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
         xAxis.setTextColor(Color.WHITE);
         xAxis.setDrawGridLines(false);
-        xAxis.setValueFormatter(new ValueFormatter() {
-            @Override
-            public String getFormattedValue(float value) { return (int) value + "-" + ((int) value + 1) + "Hz"; }
-        });
+        xAxis.setValueFormatter(mXAxisFormatter);
 
         YAxis yAxis = mChart.getAxisLeft();
         yAxis.setAxisMinimum(0f);
