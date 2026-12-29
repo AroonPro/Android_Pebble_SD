@@ -70,7 +70,16 @@ public class FragmentCommon extends FragmentOsdBaseClass {
 
         TextView tvAlarm = (TextView) safeFind("alarmTv");
         if (tvAlarm != null) {
-            tvAlarm.setText(data.alarmPhrase);
+            String alarmText = data.alarmPhrase != null ? data.alarmPhrase : "";
+            if (data.alarmCause != null && data.alarmCause.length() > 0
+                    && data.alarmState != AlarmState.OK) {
+                if (alarmText.length() > 0 && !alarmText.equals(data.alarmCause)) {
+                    alarmText = alarmText + " — " + data.alarmCause;
+                } else {
+                    alarmText = data.alarmCause;
+                }
+            }
+            tvAlarm.setText(alarmText);
             if (data.alarmState >= AlarmState.ALARM) tvAlarm.setBackgroundColor(alarmColour);
             else if (data.alarmState == AlarmState.WARNING) tvAlarm.setBackgroundColor(warnColour);
             else tvAlarm.setBackgroundColor(okColour);
