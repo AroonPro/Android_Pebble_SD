@@ -30,6 +30,9 @@ public class FragmentHrAlg extends FragmentOsdBaseClass {
     private LineChart mLineChart;
     private LineDataSet lineDataSet;
     private TextView tvAvgAHr, tvHr, tv;
+    private double[] mHrVals = new double[0];
+    private final com.github.mikephil.charting.components.Description mDescription =
+            new com.github.mikephil.charting.components.Description();
 
     public FragmentHrAlg() {
     }
@@ -113,28 +116,26 @@ public class FragmentHrAlg extends FragmentOsdBaseClass {
 
     private void renderGraph(CircBuf hrHist) {
         int nPoints = hrHist.getNumVals();
-        double[] vals = new double[nPoints];
-        hrHist.copyTo(vals);
+        if (mHrVals.length != nPoints) {
+            mHrVals = new double[nPoints];
+        }
+        hrHist.copyTo(mHrVals);
 
         lineDataSet.clear();
 
         for (int i = 0; i < nPoints; i++) {
-            lineDataSet.addEntry(new Entry((float) i, (float) vals[i]));
+            lineDataSet.addEntry(new Entry((float) i, (float) mHrVals[i]));
         }
 
         LineData hrData = new LineData(lineDataSet);
         mLineChart.setData(hrData);
 
         float xSpan = (nPoints * 5.0f) / 60.0f;
-
-        com.github.mikephil.charting.components.Description description =
-                new com.github.mikephil.charting.components.Description();
-
         String descText = "HR Hist: " + String.format("%.1f", xSpan) + " mins";
-        description.setText(descText);
-        description.setTextColor(Color.WHITE);
+        mDescription.setText(descText);
+        mDescription.setTextColor(Color.WHITE);
 
-        mLineChart.setDescription(description);
+        mLineChart.setDescription(mDescription);
         mLineChart.notifyDataSetChanged();
         mLineChart.invalidate();
     }
