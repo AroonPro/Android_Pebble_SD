@@ -32,6 +32,8 @@ import uk.org.openseizuredetector.openseizuredetector.data.SdData;
 public class FragmentWatchSig extends FragmentOsdBaseClass {
     private LineChart mLineChart;
     private LineDataSet lineDataSet;
+    private double[] mHistArr = new double[0];
+    private final Description mDescription = new Description();
 
     public FragmentWatchSig() {
         TAG = "FragmentWatchSig";
@@ -106,26 +108,27 @@ public class FragmentWatchSig extends FragmentOsdBaseClass {
 
         if (data.watchSignalStrengthBuff != null) {
             int numVals = data.watchSignalStrengthBuff.getNumVals();
-            double[] histArr = new double[numVals];
-            data.watchSignalStrengthBuff.copyTo(histArr);
+            if (mHistArr.length != numVals) {
+                mHistArr = new double[numVals];
+            }
+            data.watchSignalStrengthBuff.copyTo(mHistArr);
 
-            if (histArr.length > 0) {
+            if (numVals > 0) {
                 lineDataSet.clear();
 
-                for (int i = 0; i < histArr.length; i++) {
-                    lineDataSet.addEntry(new Entry((float) i, (float) histArr[i]));
+                for (int i = 0; i < numVals; i++) {
+                    lineDataSet.addEntry(new Entry((float) i, (float) mHistArr[i]));
                 }
 
                 LineData histLineData = new LineData(lineDataSet);
                 mLineChart.setData(histLineData);
 
-                float xSpan = (histArr.length * 5.0f) / 60.0f;
+                float xSpan = (numVals * 5.0f) / 60.0f;
                 String descText = "Signal Strength History " + String.format("%.1f", xSpan) + " min";
 
-                Description description = new Description();
-                description.setText(descText);
-                description.setTextColor(Color.WHITE);
-                mLineChart.setDescription(description);
+                mDescription.setText(descText);
+                mDescription.setTextColor(Color.WHITE);
+                mLineChart.setDescription(mDescription);
 
                 mLineChart.invalidate();
             }
